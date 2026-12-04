@@ -1,0 +1,30 @@
+﻿@model AgendaFacil.Models.Servicio
+@{
+    ViewData["Title"] = "Registrar servicio";
+}
+
+<h2>Registrar servicio</h2>
+
+<form method="post" class="col-md-5">
+    <div class="mb-3">
+        <label asp-for="Nombre" class="form-label">Nombre</label>
+        <input asp-for="Nombre" id="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DuracionMinutos" class="form-label">Duración (minutos)</label>
+        <input asp-for="DuracionMinutos" id="DuracionMinutos" class="form-control" />
+        <span asp-validation-for="DuracionMinutos" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Precio" class="form-label">Precio</label>
+        <input asp-for="Precio" id="Precio" type="number" step="0.01" class="form-control" />
+        <span asp-validation-for="Precio" class="text-danger"></span>
+    </div>
+    <button id="btnGuardar" type="submit" class="btn btn-success">Guardar</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

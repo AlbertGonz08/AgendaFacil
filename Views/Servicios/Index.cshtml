@@ -1,0 +1,44 @@
+﻿@model List<AgendaFacil.Models.Servicio>
+@{
+    ViewData["Title"] = "Servicios";
+}
+
+<h2>Servicios</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div id="mensajeExito" class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<a id="btnNuevoServicio" class="btn btn-primary mb-3" asp-action="Crear">Nuevo servicio</a>
+
+<table class="table table-striped" id="tablaServicios">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Duración (min)</th>
+            <th>Precio</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Nombre</td>
+                <td>@s.DuracionMinutos</td>
+                <td>@s.Precio.ToString("N2")</td>
+                <td>@(s.Activo ? "Activo" : "Inactivo")</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@s.Id">Editar</a>
+                    <form method="post" asp-action="CambiarEstado" asp-route-id="@s.Id" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @(s.Activo ? "Desactivar" : "Activar")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

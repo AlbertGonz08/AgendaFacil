@@ -1,0 +1,29 @@
+﻿@model List<AgendaFacil.Models.Cliente>
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<h2>Clientes</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div id="mensajeExito" class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<a id="btnNuevoCliente" class="btn btn-primary mb-3" asp-action="Crear">Nuevo cliente</a>
+
+<table class="table table-striped" id="tablaClientes">
+    <thead>
+        <tr><th>Nombre</th><th>Teléfono</th><th>Correo</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Nombre</td>
+                <td>@c.Telefono</td>
+                <td>@c.Correo</td>
+            </tr>
+        }
+    </tbody>
+</table>
