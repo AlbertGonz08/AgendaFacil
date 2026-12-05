@@ -19,19 +19,43 @@ public class CitasController : Controller
         _disponibilidad = disponibilidad;
     }
 
-    // Lista de citas 
-    public async Task<IActionResult> Index()
+    // Lista de citas con filtros opcionales por cliente, estilista y fecha
+    public async Task<IActionResult> Index(int? clienteId, int? estilistaId, DateTime? fecha)
     {
-        var citas = await _db.Citas
+        var consulta = _db.Citas
             .Include(c => c.Cliente)
             .Include(c => c.Servicio)
             .Include(c => c.Estilista)
-            .OrderBy(c => c.Inicio)
-            .ToListAsync();
+            .AsQueryable();
+
+        if (clienteId != null)
+        {
+            consulta = consulta.Where(c => c.ClienteId == clienteId);
+        }
+
+        if (estilistaId != null)
+        {
+            consulta = consulta.Where(c => c.EstilistaId == estilistaId);
+        }
+
+        if (fecha != null)
+        {
+            var dia = fecha.Value.Date;
+            var siguiente = dia.AddDays(1);
+            consulta = consulta.Where(c => c.Inicio >= dia && c.Inicio < siguiente);
+        }
+
+        ViewBag.Clientes = await _db.Clientes.OrderBy(c => c.Nombre).ToListAsync();
+        ViewBag.Estilistas = await _db.Estilistas.OrderBy(e => e.Nombre).ToListAsync();
+        ViewBag.ClienteId = clienteId;
+        ViewBag.EstilistaId = estilistaId;
+        ViewBag.Fecha = fecha;
+        ViewBag.HayFiltros = clienteId != null || estilistaId != null || fecha != null;
+
+        var citas = await consulta.OrderBy(c => c.Inicio).ToListAsync();
         return View(citas);
     }
 
-    // Arma los datos de la pantalla devuelve null si el servicio o el estilista no están activos
     private async Task<CitaCrearVM?> ArmarVM(int servicioId, int estilistaId, DateTime inicio)
     {
         var servicio = await _db.Servicios.FirstOrDefaultAsync(s => s.Id == servicioId && s.Activo);

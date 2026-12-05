@@ -1,6 +1,12 @@
 ﻿@model List<AgendaFacil.Models.Cita>
 @{
     ViewData["Title"] = "Citas";
+    var clientes = (List<AgendaFacil.Models.Cliente>)ViewBag.Clientes;
+    var estilistas = (List<AgendaFacil.Models.Estilista>)ViewBag.Estilistas;
+    int? clienteId = ViewBag.ClienteId;
+    int? estilistaId = ViewBag.EstilistaId;
+    DateTime? fecha = ViewBag.Fecha;
+    var hayFiltros = (bool)ViewBag.HayFiltros;
 }
 
 <h2>Citas</h2>
@@ -17,35 +23,79 @@
 
 <a id="btnNuevaCita" class="btn btn-primary mb-3" asp-controller="Disponibilidad" asp-action="Index">Agendar cita</a>
 
-<table class="table table-striped" id="tablaCitas">
-    <thead>
-        <tr>
-            <th>Fecha</th>
-            <th>Hora</th>
-            <th>Cliente</th>
-            <th>Servicio</th>
-            <th>Estilista</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var c in Model)
-        {
-            <tr class="@(c.Estado == "Cancelada" ? "text-muted" : "")">
-                <td>@c.Inicio.ToString("dd/MM/yyyy")</td>
-                <td>@c.Inicio.ToString("HH:mm") - @c.Fin.ToString("HH:mm")</td>
-                <td>@c.Cliente.Nombre</td>
-                <td>@c.Servicio.Nombre</td>
-                <td>@c.Estilista.Nombre</td>
-                <td>@c.Estado</td>
-                <td>
-                    @if (c.Estado == "Programada")
-                    {
-                        <a id="btnCancelar_@c.Id" class="btn btn-sm btn-outline-danger" asp-action="Cancelar" asp-route-id="@c.Id">Cancelar</a>
-                    }
-                </td>
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <label for="clienteId" class="form-label">Cliente</label>
+        <select id="clienteId" name="clienteId" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var c in clientes)
+            {
+                <option value="@c.Id" selected="@(clienteId == c.Id)">@c.Nombre</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="estilistaId" class="form-label">Estilista</label>
+        <select id="estilistaId" name="estilistaId" class="form-select">
+            <option value="">Todos</option>
+            @foreach (var e in estilistas)
+            {
+                <option value="@e.Id" selected="@(estilistaId == e.Id)">@e.Nombre</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="fecha" class="form-label">Fecha</label>
+        <input type="date" id="fecha" name="fecha" class="form-control"
+               value="@(fecha?.ToString("yyyy-MM-dd"))" />
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+        <button id="btnFiltrar" type="submit" class="btn btn-primary me-2">Filtrar</button>
+        <a id="btnLimpiar" class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div id="mensajeVacio" class="alert alert-info">
+        @(hayFiltros ? "No se encontraron citas con esos filtros" : "No hay citas registradas")
+    </div>
+}
+else
+{
+    <table class="table table-striped" id="tablaCitas">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Cliente</th>
+                <th>Servicio</th>
+                <th>Estilista</th>
+                <th>Estado</th>
+                <th>Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr class="@(c.Estado == "Cancelada" ? "text-muted" : "")">
+                    <td>@c.Inicio.ToString("dd/MM/yyyy")</td>
+                    <td>@c.Inicio.ToString("HH:mm") - @c.Fin.ToString("HH:mm")</td>
+                    <td>@c.Cliente.Nombre</td>
+                    <td>@c.Servicio.Nombre</td>
+                    <td>@c.Estilista.Nombre</td>
+                    <td>@c.Estado</td>
+                    <td>
+                        @if (c.Estado == "Programada")
+                        {
+                            <a id="btnCancelar_@c.Id" class="btn btn-sm btn-outline-danger" asp-action="Cancelar" asp-route-id="@c.Id">Cancelar</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
