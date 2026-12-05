@@ -39,6 +39,27 @@ public abstract class PruebaBase
         campo.SendKeys(texto);
     }
 
+    // Para campos de hora o fecha asigna el valor con JavaScript
+    protected void PonerValor(string id, string valor)
+    {
+        var campo = driver.FindElement(By.Id(id));
+        ((IJavaScriptExecutor)driver).ExecuteScript(
+            "arguments[0].value = arguments[1];", campo, valor);
+    }
+
+    // Llena el horario de todos los días que tengan campos inicio_N y fin_N
+    protected void LlenarHorario(string inicio, string fin)
+    {
+        for (int dia = 0; dia <= 7; dia++)
+        {
+            if (Existe("inicio_" + dia) && Existe("fin_" + dia))
+            {
+                PonerValor("inicio_" + dia, inicio);
+                PonerValor("fin_" + dia, fin);
+            }
+        }
+    }
+
     protected void Clic(string id) => driver.FindElement(By.Id(id)).Click();
 
     protected string Texto(string id) => driver.FindElement(By.Id(id)).Text;
