@@ -1,0 +1,35 @@
+﻿@model AgendaFacil.Models.EstilistaForm
+
+<div asp-validation-summary="ModelOnly" id="resumenErrores" class="text-danger"></div>
+
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="Activo" />
+
+<div class="mb-3 col-md-5">
+    <label asp-for="Nombre" class="form-label">Nombre</label>
+    <input asp-for="Nombre" id="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+
+<h5>Horario de trabajo</h5>
+<p class="text-muted">Deja vacías las horas de los días que no trabaja.</p>
+
+<table class="table table-sm col-md-6" style="max-width: 520px;">
+    <thead>
+        <tr><th>Día</th><th>Inicio</th><th>Fin</th></tr>
+    </thead>
+    <tbody>
+        @for (var i = 0; i < Model.Dias.Count; i++)
+        {
+            <tr>
+                <td>
+                    @Model.Dias[i].NombreDia
+                    <input type="hidden" asp-for="Dias[i].DiaSemana" />
+                    <input type="hidden" asp-for="Dias[i].NombreDia" />
+                </td>
+                <td><input asp-for="Dias[i].HoraInicio" type="time" class="form-control form-control-sm" id="inicio_@Model.Dias[i].DiaSemana" /></td>
+                <td><input asp-for="Dias[i].HoraFin" type="time" class="form-control form-control-sm" id="fin_@Model.Dias[i].DiaSemana" /></td>
+            </tr>
+        }
+    </tbody>
+</table>

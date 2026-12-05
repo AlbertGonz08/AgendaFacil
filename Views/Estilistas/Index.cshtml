@@ -1,0 +1,47 @@
+﻿@model List<AgendaFacil.Models.Estilista>
+@{
+    ViewData["Title"] = "Estilistas";
+    var abrev = new[] { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+}
+
+<h2>Estilistas</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div id="mensajeExito" class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<a id="btnNuevoEstilista" class="btn btn-primary mb-3" asp-action="Crear">Nuevo estilista</a>
+
+<table class="table table-striped" id="tablaEstilistas">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Horario</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model)
+        {
+            <tr>
+                <td>@e.Nombre</td>
+                <td>
+                    @string.Join(" | ", e.Horarios
+                        .OrderBy(h => (h.DiaSemana + 6) % 7)
+                        .Select(h => abrev[h.DiaSemana] + " " + h.HoraInicio.ToString(@"hh\:mm") + "-" + h.HoraFin.ToString(@"hh\:mm")))
+                </td>
+                <td>@(e.Activo ? "Activo" : "Inactivo")</td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@e.Id">Editar</a>
+                    <form method="post" asp-action="CambiarEstado" asp-route-id="@e.Id" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            @(e.Activo ? "Desactivar" : "Activar")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

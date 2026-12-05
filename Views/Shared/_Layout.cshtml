@@ -32,12 +32,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Servicios" asp-action="Index">Servicios</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Estilistas" asp-action="Index">Estilistas</a>
+                        </li>
                     </ul>
 
+                    @* Usuario y botón de salir, solo si hay sesión iniciada *@
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
-                        <form method="post" asp-controller="Account" asp-action="Logout" class="d-flex align-items-center">
-                            <span class="me-2 text-muted">@User.Identity.Name</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-flex align-items-center">
+                            <span class="me-2">@User.Identity.Name</span>
                             <button id="btnSalir" type="submit" class="btn btn-outline-secondary btn-sm">Salir</button>
                         </form>
                     }
@@ -45,6 +49,7 @@
             </div>
         </nav>
     </header>
+
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
@@ -53,9 +58,10 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - AgendaFacil - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - AgendaFacil
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

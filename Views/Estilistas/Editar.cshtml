@@ -1,0 +1,16 @@
+﻿@model AgendaFacil.Models.EstilistaForm
+@{
+    ViewData["Title"] = "Editar estilista";
+}
+
+<h2>Editar estilista</h2>
+
+<form method="post">
+    <partial name="_Formulario" model="Model" />
+    <button id="btnGuardar" type="submit" class="btn btn-success">Guardar cambios</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
