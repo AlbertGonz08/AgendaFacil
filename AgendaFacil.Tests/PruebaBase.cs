@@ -39,7 +39,7 @@ public abstract class PruebaBase
         campo.SendKeys(texto);
     }
 
-    // Para campos de hora o fecha asigna el valor con JavaScript
+    // Para campos de hora o fecha: asigna el valor con JavaScript
     protected void PonerValor(string id, string valor)
     {
         var campo = driver.FindElement(By.Id(id));
@@ -61,6 +61,14 @@ public abstract class PruebaBase
     }
 
     protected void Clic(string id) => driver.FindElement(By.Id(id)).Click();
+
+    // Hace scroll hasta el elemento y lo presiona (evita clics tapados por otros elementos)
+    protected void ClicJS(IWebElement elemento)
+    {
+        var js = (IJavaScriptExecutor)driver;
+        js.ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", elemento);
+        js.ExecuteScript("arguments[0].click();", elemento);
+    }
 
     protected string Texto(string id) => driver.FindElement(By.Id(id)).Text;
 

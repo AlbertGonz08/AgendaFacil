@@ -49,8 +49,8 @@ public class PruebasServicios : PruebaBase
         espera.Until(d => !d.Url.Contains("Crear"));
 
         // Busca el enlace Editar de la fila del servicio recién creado
-        driver.FindElement(By.XPath(
-            $"//table[@id='tablaServicios']//tr[contains(., '{nombre}')]//a[contains(., 'Editar')]")).Click();
+        ClicJS(driver.FindElement(By.XPath(
+            $"//table[@id='tablaServicios']//tr[contains(., '{nombre}')]//a[contains(., 'Editar')]")));
 
         Escribir("Nombre", nuevoNombre);
         Clic("btnGuardar");
