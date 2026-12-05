@@ -1,0 +1,63 @@
+﻿@model AgendaFacil.Models.DisponibilidadVM
+@{
+    ViewData["Title"] = "Disponibilidad";
+}
+
+<h2>Consultar disponibilidad</h2>
+
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label for="servicioId" class="form-label">Servicio</label>
+        <select id="servicioId" name="servicioId" class="form-select">
+            <option value="">Seleccione...</option>
+            @foreach (var s in Model.Servicios)
+            {
+                <option value="@s.Id" selected="@(Model.ServicioId == s.Id)">@s.Nombre (@s.DuracionMinutos min)</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="estilistaId" class="form-label">Estilista</label>
+        <select id="estilistaId" name="estilistaId" class="form-select">
+            <option value="">Seleccione...</option>
+            @foreach (var e in Model.Estilistas)
+            {
+                <option value="@e.Id" selected="@(Model.EstilistaId == e.Id)">@e.Nombre</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label for="fecha" class="form-label">Fecha</label>
+        <input type="date" id="fecha" name="fecha" class="form-control"
+               value="@(Model.Fecha?.ToString("yyyy-MM-dd"))" />
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+        <button id="btnConsultar" type="submit" class="btn btn-primary">Consultar</button>
+    </div>
+</form>
+
+@if (Model.Error != null)
+{
+    <div id="mensajeError" class="alert alert-danger">@Model.Error</div>
+}
+
+@if (Model.Consultado)
+{
+    if (Model.Horarios.Count == 0)
+    {
+        <div id="mensajeVacio" class="alert alert-warning">No hay horarios disponibles para esa fecha</div>
+    }
+    else
+    {
+        <h5>Horarios disponibles</h5>
+        <div id="listaHorarios" class="d-flex flex-wrap gap-2">
+            @foreach (var h in Model.Horarios)
+            {
+                <span id="horario_@h.ToString("HHmm")" class="badge text-bg-success fs-6">@h.ToString("HH:mm")</span>
+            }
+        </div>
+    }
+}
