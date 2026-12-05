@@ -81,7 +81,7 @@ public class CitasController : Controller
             return View(vm);
         }
 
-        // Vuelve a revisar que el horario siga libre 
+        // Vuelve a revisar que el horario siga libre
         var libres = await _disponibilidad.ObtenerHorariosLibres(vm.Servicio!, vm.EstilistaId, form.Inicio.Date);
         if (!libres.Contains(form.Inicio))
         {
@@ -102,6 +102,44 @@ public class CitasController : Controller
         _db.Citas.Add(cita);
         await _db.SaveChangesAsync();
         TempData["Mensaje"] = "Cita agendada correctamente";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Pantalla que pide confirmar la cancelación
+    public async Task<IActionResult> Cancelar(int id)
+    {
+        var cita = await _db.Citas
+            .Include(c => c.Cliente)
+            .Include(c => c.Servicio)
+            .Include(c => c.Estilista)
+            .FirstOrDefaultAsync(c => c.Id == id);
+        if (cita == null) return NotFound();
+
+        if (cita.Estado != "Programada")
+        {
+            TempData["Error"] = "Solo se pueden cancelar citas programadas";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(cita);
+    }
+
+    // Cancela la cita (no se borra, cambia a estado Cancelada y libera el horario)
+    [HttpPost, ActionName("Cancelar")]
+    public async Task<IActionResult> CancelarConfirmado(int id)
+    {
+        var cita = await _db.Citas.FindAsync(id);
+        if (cita == null) return NotFound();
+
+        if (cita.Estado != "Programada")
+        {
+            TempData["Error"] = "Solo se pueden cancelar citas programadas";
+            return RedirectToAction(nameof(Index));
+        }
+
+        cita.Estado = "Cancelada";
+        await _db.SaveChangesAsync();
+        TempData["Mensaje"] = "Cita cancelada correctamente";
         return RedirectToAction(nameof(Index));
     }
 }

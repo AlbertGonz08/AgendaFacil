@@ -10,6 +10,11 @@
     <div id="mensajeExito" class="alert alert-success">@TempData["Mensaje"]</div>
 }
 
+@if (TempData["Error"] != null)
+{
+    <div id="mensajeError" class="alert alert-danger">@TempData["Error"]</div>
+}
+
 <a id="btnNuevaCita" class="btn btn-primary mb-3" asp-controller="Disponibilidad" asp-action="Index">Agendar cita</a>
 
 <table class="table table-striped" id="tablaCitas">
@@ -21,18 +26,25 @@
             <th>Servicio</th>
             <th>Estilista</th>
             <th>Estado</th>
+            <th>Acciones</th>
         </tr>
     </thead>
     <tbody>
         @foreach (var c in Model)
         {
-            <tr>
+            <tr class="@(c.Estado == "Cancelada" ? "text-muted" : "")">
                 <td>@c.Inicio.ToString("dd/MM/yyyy")</td>
                 <td>@c.Inicio.ToString("HH:mm") - @c.Fin.ToString("HH:mm")</td>
                 <td>@c.Cliente.Nombre</td>
                 <td>@c.Servicio.Nombre</td>
                 <td>@c.Estilista.Nombre</td>
                 <td>@c.Estado</td>
+                <td>
+                    @if (c.Estado == "Programada")
+                    {
+                        <a id="btnCancelar_@c.Id" class="btn btn-sm btn-outline-danger" asp-action="Cancelar" asp-route-id="@c.Id">Cancelar</a>
+                    }
+                </td>
             </tr>
         }
     </tbody>
