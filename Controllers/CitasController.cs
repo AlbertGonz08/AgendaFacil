@@ -1,0 +1,107 @@
+﻿using AgendaFacil.Data;
+using AgendaFacil.Models;
+using AgendaFacil.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace AgendaFacil.Controllers;
+
+[Authorize]
+public class CitasController : Controller
+{
+    private readonly AppDbContext _db;
+    private readonly DisponibilidadService _disponibilidad;
+
+    public CitasController(AppDbContext db, DisponibilidadService disponibilidad)
+    {
+        _db = db;
+        _disponibilidad = disponibilidad;
+    }
+
+    // Lista de citas 
+    public async Task<IActionResult> Index()
+    {
+        var citas = await _db.Citas
+            .Include(c => c.Cliente)
+            .Include(c => c.Servicio)
+            .Include(c => c.Estilista)
+            .OrderBy(c => c.Inicio)
+            .ToListAsync();
+        return View(citas);
+    }
+
+    // Arma los datos de la pantalla devuelve null si el servicio o el estilista no están activos
+    private async Task<CitaCrearVM?> ArmarVM(int servicioId, int estilistaId, DateTime inicio)
+    {
+        var servicio = await _db.Servicios.FirstOrDefaultAsync(s => s.Id == servicioId && s.Activo);
+        var estilista = await _db.Estilistas.FirstOrDefaultAsync(e => e.Id == estilistaId && e.Activo);
+        if (servicio == null || estilista == null) return null;
+
+        return new CitaCrearVM
+        {
+            ServicioId = servicioId,
+            EstilistaId = estilistaId,
+            Inicio = inicio,
+            Servicio = servicio,
+            Estilista = estilista,
+            Clientes = await _db.Clientes.OrderBy(c => c.Nombre).ToListAsync()
+        };
+    }
+
+    public async Task<IActionResult> Crear(int servicioId, int estilistaId, DateTime inicio)
+    {
+        var vm = await ArmarVM(servicioId, estilistaId, inicio);
+        if (vm == null) return NotFound();
+        return View(vm);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Crear(CitaCrearVM form)
+    {
+        var vm = await ArmarVM(form.ServicioId, form.EstilistaId, form.Inicio);
+        if (vm == null) return NotFound();
+        vm.ClienteId = form.ClienteId;
+
+        if (!ModelState.IsValid)
+        {
+            return View(vm);
+        }
+
+        // No se permiten fechas ni horas pasadas
+        if (form.Inicio <= DateTime.Now)
+        {
+            ModelState.AddModelError("", "No se puede agendar una cita en una fecha u hora pasada");
+            return View(vm);
+        }
+
+        if (!await _db.Clientes.AnyAsync(c => c.Id == form.ClienteId))
+        {
+            ModelState.AddModelError("", "El cliente seleccionado no existe");
+            return View(vm);
+        }
+
+        // Vuelve a revisar que el horario siga libre 
+        var libres = await _disponibilidad.ObtenerHorariosLibres(vm.Servicio!, vm.EstilistaId, form.Inicio.Date);
+        if (!libres.Contains(form.Inicio))
+        {
+            ModelState.AddModelError("", "Ese horario ya no está disponible. Elija otro horario");
+            return View(vm);
+        }
+
+        var cita = new Cita
+        {
+            ClienteId = form.ClienteId!.Value,
+            ServicioId = form.ServicioId,
+            EstilistaId = form.EstilistaId,
+            Inicio = form.Inicio,
+            Fin = form.Inicio.AddMinutes(vm.Servicio!.DuracionMinutos),
+            Estado = "Programada"
+        };
+
+        _db.Citas.Add(cita);
+        await _db.SaveChangesAsync();
+        TempData["Mensaje"] = "Cita agendada correctamente";
+        return RedirectToAction(nameof(Index));
+    }
+}

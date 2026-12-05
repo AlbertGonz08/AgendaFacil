@@ -53,10 +53,15 @@
     else
     {
         <h5>Horarios disponibles</h5>
+        <p class="text-muted">Haz clic en un horario para agendar la cita.</p>
         <div id="listaHorarios" class="d-flex flex-wrap gap-2">
             @foreach (var h in Model.Horarios)
             {
-                <span id="horario_@h.ToString("HHmm")" class="badge text-bg-success fs-6">@h.ToString("HH:mm")</span>
+                <a id="horario_@h.ToString("HHmm")" class="btn btn-success btn-sm"
+                   asp-controller="Citas" asp-action="Crear"
+                   asp-route-servicioId="@Model.ServicioId"
+                   asp-route-estilistaId="@Model.EstilistaId"
+                   asp-route-inicio="@h.ToString("yyyy-MM-ddTHH:mm")">@h.ToString("HH:mm")</a>
             }
         </div>
     }

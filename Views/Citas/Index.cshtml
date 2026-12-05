@@ -1,0 +1,39 @@
+﻿@model List<AgendaFacil.Models.Cita>
+@{
+    ViewData["Title"] = "Citas";
+}
+
+<h2>Citas</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div id="mensajeExito" class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<a id="btnNuevaCita" class="btn btn-primary mb-3" asp-controller="Disponibilidad" asp-action="Index">Agendar cita</a>
+
+<table class="table table-striped" id="tablaCitas">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Cliente</th>
+            <th>Servicio</th>
+            <th>Estilista</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Inicio.ToString("dd/MM/yyyy")</td>
+                <td>@c.Inicio.ToString("HH:mm") - @c.Fin.ToString("HH:mm")</td>
+                <td>@c.Cliente.Nombre</td>
+                <td>@c.Servicio.Nombre</td>
+                <td>@c.Estilista.Nombre</td>
+                <td>@c.Estado</td>
+            </tr>
+        }
+    </tbody>
+</table>
